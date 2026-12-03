@@ -58,4 +58,14 @@ public class Order {
     public int getTotalInCents() {
         return getSubtotalInCents() + getTaxInCents();
     }
+
+    public int getCategorySubtotalInCents(String category) {
+        int total = 0;
+        for (OrderItem item : items) {
+            if (item.getMenuItem().getCategory().equalsIgnoreCase(category)) {
+                total += item.getTotalInCents();
+            }
+        }
+        return total;
+    }
 }

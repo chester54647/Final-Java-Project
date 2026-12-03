@@ -7,12 +7,16 @@ import java.util.Scanner;
 public class Main {
     private static final String RESTAURANT_NAME = "Rieley and Chase's Restaurant";
     private static final MenuItem[] MENU = {
-        new MenuItem("Cheeseburger", 899),
-        new MenuItem("Chicken Wrap", 949),
-        new MenuItem("Poutine", 749),
-        new MenuItem("Fries", 399),
-        new MenuItem("Soft Drink", 249),
-        new MenuItem("Brownie", 325)
+        new MenuItem("Cheeseburger", "Food", 899),
+        new MenuItem("Chicken Wrap", "Food", 949),
+        new MenuItem("Fish & Chips", "Food", 1299),
+        new MenuItem("Poutine", "Food", 749),
+        new MenuItem("Fries", "Food", 399),
+        new MenuItem("Brownie", "Food", 325),
+        new MenuItem("Soft Drink", "Drink", 249),
+        new MenuItem("Iced Tea", "Drink", 279),
+        new MenuItem("Coffee", "Drink", 219),
+        new MenuItem("Milkshake", "Drink", 499)
     };
 
     public static void main(String[] args) {
@@ -77,10 +81,15 @@ public class Main {
     }
 
     private static void printFoodMenu() {
-        System.out.println("\nFood Menu");
+        System.out.println("\n--- MENU ---");
+        String currentCategory = "";
         for (int i = 0; i < MENU.length; i++) {
             MenuItem item = MENU[i];
-            System.out.printf("%d. %-16s %s%n", i + 1, item.getName(), money(item.getPriceInCents()));
+            if (!item.getCategory().equals(currentCategory)) {
+                currentCategory = item.getCategory();
+                System.out.println("[" + currentCategory + "]");
+            }
+            System.out.printf("%2d. %-16s %s%n", i + 1, item.getName(), money(item.getPriceInCents()));
         }
     }
 
@@ -195,15 +204,21 @@ public class Main {
     }
 
     private static void printSalesSummary(ArrayList<Order> completedOrders) {
+        long foodSales = 0;
+        long drinkSales = 0;
         long subtotal = 0;
         long tax = 0;
         for (Order order : completedOrders) {
+            foodSales += order.getCategorySubtotalInCents("Food");
+            drinkSales += order.getCategorySubtotalInCents("Drink");
             subtotal += order.getSubtotalInCents();
             tax += order.getTaxInCents();
         }
 
         System.out.println("\nSession Sales");
         System.out.println("Completed orders: " + completedOrders.size());
+        System.out.println("Food sales (gross): " + money(foodSales));
+        System.out.println("Drink sales (gross): " + money(drinkSales));
         System.out.println("Sales before tax: " + money(subtotal));
         System.out.println("Tax collected: " + money(tax));
         System.out.println("Total collected: " + money(subtotal + tax));
